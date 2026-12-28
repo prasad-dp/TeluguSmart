@@ -24,6 +24,9 @@ interface UserWordDao {
 
     @Query("DELETE FROM user_words WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM user_words")
+    suspend fun clearAll()
 }
 
 @Dao

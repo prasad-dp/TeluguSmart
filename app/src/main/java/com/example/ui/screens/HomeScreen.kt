@@ -350,7 +350,7 @@ fun HomeScreen(
                 start = 14.dp,
                 end = 14.dp,
                 top = 12.dp,
-                bottom = if (isKeyboardVisible) 380.dp else 160.dp
+                bottom = if (isKeyboardVisible) 380.dp else 24.dp
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

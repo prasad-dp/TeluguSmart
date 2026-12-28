@@ -33,7 +33,10 @@ import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -43,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -58,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -70,6 +75,9 @@ import com.example.data.KeyboardPreferences
 import com.example.data.KeyboardSoundProfile
 import com.example.data.OneHandedMode
 import com.example.engine.SoundFeedbackHelper
+import com.example.ui.components.AdaptiveBannerAd
+import com.example.ui.theme.BrandPrimary
+import com.example.ui.theme.BrandSecondary
 import com.example.ui.theme.DarkBorder
 import com.example.ui.theme.LightBorder
 
@@ -86,6 +94,10 @@ fun SettingsScreen(
     preferences: KeyboardPreferences,
     onUpdatePreferences: (KeyboardPreferences) -> Unit,
     isDarkMode: Boolean,
+    isAdFree: Boolean = false,
+    priceText: String = "₹49",
+    onOpenAdFreeDialog: () -> Unit = {},
+    onClearLearnedWords: () -> Unit = {},
     onNavigateToThemes: () -> Unit
 ) {
     val context = LocalContext.current
@@ -140,7 +152,7 @@ fun SettingsScreen(
     )
 
     val dataGroup = listOf(
-        SettingItem("premium", "TeluguSmart Premium", "100% Free & Unlocked for all users", Icons.Default.Star, brandTeal),
+        SettingItem("premium", "Ad-Free Lifetime Pass", if (isAdFree) "Active • Thank you for supporting!" else "One-time $priceText • No monthly fees", Icons.Default.WorkspacePremium, Color(0xFFF59E0B)),
         SettingItem("clear_data", "Clear Learned Words", "Reset personal dictionary & cache", Icons.Default.DeleteOutline, Color(0xFFEF4444)),
         SettingItem("help", "Help & User Guide", "Telugu typing tips & shortcuts", Icons.AutoMirrored.Filled.HelpOutline, brandEmerald)
     )
@@ -176,6 +188,7 @@ fun SettingsScreen(
                                 .clickable {
                                     when (item.id) {
                                         "themes", "effects" -> onNavigateToThemes()
+                                        "premium" -> onOpenAdFreeDialog()
                                         "key_borders" -> {
                                             val newSetting = !keyBorderEnabled
                                             keyBorderEnabled = newSetting
@@ -251,7 +264,7 @@ fun SettingsScreen(
                                         uncheckedThumbColor = Color.White
                                     ),
                                     modifier = Modifier
-                                        .scale(0.72f)
+                                        .scale(0.85f)
                                         .testTag("switch_setting_key_borders")
                                 )
                             } else {
@@ -280,17 +293,115 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp)
             .testTag("settings_screen_container"),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        // HERO AD-FREE LIFETIME SUBSCRIPTION CARD
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(
+                1.5.dp,
+                if (isAdFree) brandEmerald.copy(alpha = 0.5f) else Color(0xFFF59E0B).copy(alpha = 0.6f)
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onOpenAdFreeDialog() }
+                .testTag("settings_ad_free_hero_card")
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = if (isAdFree) {
+                                listOf(brandEmerald.copy(alpha = 0.14f), brandTeal.copy(alpha = 0.06f))
+                            } else {
+                                listOf(Color(0xFFF59E0B).copy(alpha = 0.16f), brandEmerald.copy(alpha = 0.08f))
+                            }
+                        )
+                    )
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    if (isAdFree) listOf(BrandPrimary, BrandSecondary)
+                                    else listOf(Color(0xFFF59E0B), Color(0xFFD97706))
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WorkspacePremium,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Column {
+                        Text(
+                            text = if (isAdFree) "Ad-Free Lifetime Active" else "Go Ad-Free Forever",
+                            fontSize = 15.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (isAdFree) {
+                                "All ads removed • Pro features unlocked"
+                            } else {
+                                "One-time $priceText • Zero monthly fees"
+                            },
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                if (!isAdFree) {
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = brandEmerald
+                    ) {
+                        Text(
+                            text = priceText,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
+        }
+
         SettingsGroupCard("🎨 APPEARANCE & THEME (రూపురేఖలు & థీమ్)", appearanceGroup)
         SettingsGroupCard("⌨️ TYPING & LANGUAGE (టైపింగ్ & భాష)", typingGroup)
         SettingsGroupCard("🔊 SOUND & VIBRATION (ధ్వని & వైబ్రేషన్)", soundGroup)
         SettingsGroupCard("📱 LAYOUT & KEYS (కీబోర్డ్ లేఅవుట్)", layoutGroup)
         SettingsGroupCard("🛡️ DATA & SUPPORT (సహాయం & డేటా)", dataGroup)
 
-        Spacer(modifier = Modifier.height(20.dp))
+        if (!isAdFree) {
+            Spacer(modifier = Modifier.height(6.dp))
+            AdaptiveBannerAd(
+                isAdFree = isAdFree,
+                isDarkMode = isDarkMode
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
     }
 
     // Modal Dialogs for Setting Controls
@@ -707,6 +818,7 @@ fun SettingsScreen(
                 },
                 confirmButton = {
                     TextButton(onClick = {
+                        onClearLearnedWords()
                         activeDialog = null
                         Toast.makeText(context, "Learned dictionary reset", Toast.LENGTH_SHORT).show()
                     }) {

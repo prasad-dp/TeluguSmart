@@ -1,6 +1,7 @@
 package com.example.ui.screens
 import androidx.compose.ui.draw.scale
 
+import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import android.widget.Toast
@@ -82,14 +83,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.TeluguSmartApplication
+import com.example.ads.AdManager
 import com.example.data.KeyboardEffectType
 import com.example.data.KeyboardPreferences
 import com.example.data.KeyboardThemeType
 import com.example.engine.TeluguTransliterationEngine
+import com.example.ui.components.NativeThemeAdCard
+import com.example.ui.components.RewardedUnlockDialog
 import com.example.ui.keyboard.CustomWallpaperPresets
 import com.example.ui.keyboard.EffectCardItem
 import com.example.ui.keyboard.KeyboardRootView
 import com.example.ui.theme.BrandPrimary
+import com.example.ui.theme.BrandPrimaryDark
 import kotlinx.coroutines.launch
 
 data class ThemeColorCardItem(
@@ -108,9 +113,18 @@ data class ThemeColorCardItem(
 fun ThemePickerScreen(
     preferences: KeyboardPreferences,
     onUpdatePreferences: (KeyboardPreferences) -> Unit,
-    isDarkMode: Boolean
+    isDarkMode: Boolean,
+    isAdFree: Boolean = false,
+    hasProAccess: Boolean = false,
+    priceText: String = "₹49",
+    onGrantTemporaryPro: () -> Unit = {},
+    onOpenAdFreeDialog: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val activity = context as? Activity
+    val activeBrand = if (isDarkMode) BrandPrimaryDark else BrandPrimary
+    var showRewardedDialog by remember { mutableStateOf(false) }
+    var pendingCustomPrefs by remember { mutableStateOf<KeyboardPreferences?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val app = context.applicationContext as? TeluguSmartApplication
     val snippets by (app?.repository?.clipboardSnippets?.collectAsState(initial = emptyList())
@@ -240,7 +254,7 @@ fun ThemePickerScreen(
                 start = 16.dp,
                 end = 16.dp,
                 top = 12.dp,
-                bottom = if (isKeyboardPoppedUp) 350.dp else 120.dp
+                bottom = if (isKeyboardPoppedUp) 350.dp else 24.dp
             ),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -608,6 +622,17 @@ fun ThemePickerScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // NATIVE SPONSORED CARD (Hidden automatically when Ad-Free)
+            if (!isAdFree) {
+                item(span = { GridItemSpan(3) }) {
+                    NativeThemeAdCard(
+                        isAdFree = isAdFree,
+                        isDarkMode = isDarkMode,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                 }
             }
 
@@ -1209,28 +1234,35 @@ fun ThemePickerScreen(
                 // Apply Theme Button
                 Button(
                     onClick = {
-                        onUpdatePreferences(
-                            preferences.copy(
-                                customPhotoUri = editingPhotoUri,
-                                customPhotoPreset = if (editingPhotoUri == null) (editingPresetId ?: "tirupati_gold") else null,
-                                customPhotoDarkness = editingDarkness,
-                                keyOpacity = editingKeyOpacity,
-                                keyBorderEnabled = showKeyBorders
-                            )
+                        val updated = preferences.copy(
+                            customPhotoUri = editingPhotoUri,
+                            customPhotoPreset = if (editingPhotoUri == null) (editingPresetId ?: "tirupati_gold") else null,
+                            customPhotoDarkness = editingDarkness,
+                            keyOpacity = editingKeyOpacity,
+                            keyBorderEnabled = showKeyBorders
                         )
-                        showCustomThemeSheet = false
-                        isKeyboardPoppedUp = true
-                        Toast.makeText(context, "Custom Photo Theme Applied Successfully!", Toast.LENGTH_SHORT).show()
+                        if (hasProAccess) {
+                            onUpdatePreferences(updated)
+                            showCustomThemeSheet = false
+                            isKeyboardPoppedUp = true
+                            Toast.makeText(context, "Custom Photo Theme Applied!", Toast.LENGTH_SHORT).show()
+                            if (!isAdFree && activity != null) {
+                                AdManager.showInterstitialIfEligible(activity)
+                            }
+                        } else {
+                            pendingCustomPrefs = updated
+                            showRewardedDialog = true
+                        }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = activeBrand),
+                    shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp)
+                        .height(48.dp)
                         .testTag("apply_custom_theme_btn")
                 ) {
                     Text(
-                        text = "Apply My Theme (థీమ్ వర్తింపజేయండి)",
+                        text = if (hasProAccess) "Apply My Theme (థీమ్ వర్తింపజేయండి)" else "Unlock & Apply Custom Theme",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -1238,5 +1270,40 @@ fun ThemePickerScreen(
                 }
             }
         }
+    }
+
+    if (showRewardedDialog) {
+        RewardedUnlockDialog(
+            featureTitle = "Custom Photo Studio",
+            priceText = priceText,
+            isDarkMode = isDarkMode,
+            onWatchAdClick = {
+                showRewardedDialog = false
+                val applyPending = {
+                    onGrantTemporaryPro()
+                    pendingCustomPrefs?.let { onUpdatePreferences(it) }
+                    pendingCustomPrefs = null
+                    showCustomThemeSheet = false
+                    isKeyboardPoppedUp = true
+                    Toast.makeText(context, "Pro Studio unlocked for 48h & Theme Applied!", Toast.LENGTH_SHORT).show()
+                }
+                if (activity != null) {
+                    AdManager.showRewardedAd(
+                        activity = activity,
+                        onRewardEarned = { applyPending() }
+                    )
+                } else {
+                    applyPending()
+                }
+            },
+            onUpgradeAdFreeClick = {
+                showRewardedDialog = false
+                onOpenAdFreeDialog()
+            },
+            onDismiss = {
+                showRewardedDialog = false
+                pendingCustomPrefs = null
+            }
+        )
     }
 }

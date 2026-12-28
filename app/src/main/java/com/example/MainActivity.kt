@@ -1,28 +1,29 @@
 package com.example
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
@@ -30,13 +31,13 @@ import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,10 +45,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -69,12 +70,17 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.ads.AdManager
+import com.example.billing.BillingManager
 import com.example.data.KeyboardPreferences
+import com.example.ui.components.AdFreeUpgradeDialog
 import com.example.ui.components.TeluguSmartLogo
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SetupWizardScreen
 import com.example.ui.screens.ThemePickerScreen
+import com.example.ui.theme.BrandPrimary
+import com.example.ui.theme.BrandPrimaryDark
 import com.example.ui.theme.DarkBorder
 import com.example.ui.theme.LightBorder
 import com.example.ui.theme.MyApplicationTheme
@@ -91,21 +97,29 @@ enum class MainTab(
 }
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var billingManager: BillingManager
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         val repository = TeluguSmartApplication.instance.repository
+        billingManager = BillingManager(this, repository)
+        billingManager.startConnection()
+        AdManager.initialize(this, repository.isAdFree.value)
 
         setContent {
             val context = LocalContext.current
+            val activity = context as? Activity
             val sharedPrefs = remember { context.getSharedPreferences("telugu_smart_prefs", Context.MODE_PRIVATE) }
             var isDarkMode by remember { mutableStateOf(sharedPrefs.getBoolean("dark_mode", false)) }
             var isSetupDone by remember { mutableStateOf(sharedPrefs.getBoolean("setup_completed", false)) }
             var showSetupWizard by remember { mutableStateOf(!isSetupDone) }
             var currentTab by remember { mutableStateOf(MainTab.LAYOUTS) }
             var showMenu by remember { mutableStateOf(false) }
+            var showAdFreeDialog by remember { mutableStateOf(false) }
 
             val toggleDarkMode = {
                 val updated = !isDarkMode
@@ -114,7 +128,24 @@ class MainActivity : ComponentActivity() {
             }
 
             val preferences: KeyboardPreferences by repository.preferences.collectAsState(initial = KeyboardPreferences())
+            val isAdFree by repository.isAdFree.collectAsState()
+            val proPassExpiryMs by repository.proPassExpiryMs.collectAsState()
+            val priceText by billingManager.formattedPrice.collectAsState()
+            val billingMessage by billingManager.billingMessage.collectAsState()
+            val hasProAccess = isAdFree || System.currentTimeMillis() < proPassExpiryMs
+
             val scope = rememberCoroutineScope()
+
+            LaunchedEffect(isAdFree) {
+                AdManager.updateAdFreeState(context, isAdFree)
+            }
+
+            LaunchedEffect(billingMessage) {
+                billingMessage?.let { msg ->
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    billingManager.clearMessage()
+                }
+            }
 
             // Check if IME is enabled/selected
             val checkImeActive = {
@@ -138,6 +169,7 @@ class MainActivity : ComponentActivity() {
                 val observer = LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
                         checkImeActive()
+                        billingManager.queryExistingPurchases()
                     }
                 }
                 lifecycleOwner.lifecycle.addObserver(observer)
@@ -166,6 +198,8 @@ class MainActivity : ComponentActivity() {
                         currentTab = MainTab.LAYOUTS
                     }
 
+                    val activeBrand = if (isDarkMode) BrandPrimaryDark else BrandPrimary
+
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         topBar = {
@@ -173,7 +207,7 @@ class MainActivity : ComponentActivity() {
                                 title = {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         TeluguSmartLogo(
                                             size = 38.dp,
@@ -197,12 +231,46 @@ class MainActivity : ComponentActivity() {
                                                 text = "తెలుగు కీబోర్డ్ • Smart & Fast",
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Medium,
-                                                color = if (isDarkMode) Color(0xFF10B981) else Color(0xFF059669)
+                                                color = activeBrand
                                             )
                                         }
                                     }
                                 },
                                 actions = {
+                                    // Ad-Free / PRO Status Pill
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = if (isAdFree) activeBrand.copy(alpha = 0.16f) else Color(0xFFF59E0B).copy(alpha = 0.15f),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isAdFree) activeBrand.copy(alpha = 0.45f) else Color(0xFFF59E0B).copy(alpha = 0.5f)
+                                        ),
+                                        modifier = Modifier
+                                            .padding(end = 4.dp)
+                                            .clip(RoundedCornerShape(999.dp))
+                                            .clickable { showAdFreeDialog = true }
+                                            .testTag("top_bar_ad_free_btn")
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.WorkspacePremium,
+                                                contentDescription = "Ad-Free Status",
+                                                tint = if (isAdFree) activeBrand else Color(0xFFF59E0B),
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Text(
+                                                text = if (isAdFree) "PRO" else "Ad-Free",
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isAdFree) activeBrand else Color(0xFFD97706)
+                                            )
+                                        }
+                                    }
+
                                     // Dark Mode Toggle with 48dp minimum touch target
                                     IconButton(
                                         onClick = toggleDarkMode,
@@ -236,9 +304,23 @@ class MainActivity : ComponentActivity() {
                                             DropdownMenuItem(
                                                 leadingIcon = {
                                                     Icon(
+                                                        imageVector = Icons.Default.WorkspacePremium,
+                                                        contentDescription = null,
+                                                        tint = Color(0xFFF59E0B)
+                                                    )
+                                                },
+                                                text = { Text(if (isAdFree) "Ad-Free Pass (Active)" else "Go Ad-Free ($priceText)") },
+                                                onClick = {
+                                                    showMenu = false
+                                                    showAdFreeDialog = true
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                leadingIcon = {
+                                                    Icon(
                                                         imageVector = Icons.Default.RestartAlt,
                                                         contentDescription = null,
-                                                        tint = if (isDarkMode) Color(0xFF10B981) else Color(0xFF059669)
+                                                        tint = activeBrand
                                                     )
                                                 },
                                                 text = { Text("Re-run Setup Wizard") },
@@ -252,7 +334,7 @@ class MainActivity : ComponentActivity() {
                                                     Icon(
                                                         imageVector = Icons.Default.Share,
                                                         contentDescription = null,
-                                                        tint = if (isDarkMode) Color(0xFF10B981) else Color(0xFF059669)
+                                                        tint = activeBrand
                                                     )
                                                 },
                                                 text = { Text("Share Keyboard") },
@@ -263,7 +345,7 @@ class MainActivity : ComponentActivity() {
                                                             type = "text/plain"
                                                             putExtra(
                                                                 Intent.EXTRA_TEXT,
-                                                                "Experience fast, beautiful, and secure Telugu typing with TeluguSmart Keyboard! \uD83D\uDE80 Download: https://play.google.com/store/apps/details?id=com.telugusmart.keyboard"
+                                                                "Experience fast, beautiful, and secure Telugu typing with TeluguSmart Keyboard! \uD83D\uDE80 Download: https://play.google.com/store/apps/details?id=${context.packageName}"
                                                             )
                                                             putExtra(Intent.EXTRA_SUBJECT, "TeluguSmart Keyboard")
                                                         }
@@ -287,7 +369,7 @@ class MainActivity : ComponentActivity() {
                             NavigationBar(
                                 containerColor = MaterialTheme.colorScheme.surface,
                                 tonalElevation = 4.dp,
-                                modifier = Modifier.height(72.dp)
+                                modifier = Modifier.defaultMinSize(minHeight = 68.dp)
                             ) {
                                 MainTab.entries.forEach { tab ->
                                     val isSelected = currentTab == tab
@@ -327,42 +409,96 @@ class MainActivity : ComponentActivity() {
                                 .padding(innerPadding)
                                 .background(MaterialTheme.colorScheme.background)
                         ) {
-                            when (currentTab) {
-                                MainTab.LAYOUTS -> {
-                                    HomeScreen(
-                                        preferences = preferences,
-                                        onUpdatePreferences = { updated ->
-                                            scope.launch { repository.updatePreferences(updated) }
-                                        },
-                                        isDarkMode = isDarkMode
-                                    )
-                                }
-                                MainTab.THEMES -> {
-                                    ThemePickerScreen(
-                                        preferences = preferences,
-                                        onUpdatePreferences = { updated ->
-                                            scope.launch { repository.updatePreferences(updated) }
-                                        },
-                                        isDarkMode = isDarkMode
-                                    )
-                                }
-                                MainTab.SETTINGS -> {
-                                    SettingsScreen(
-                                        preferences = preferences,
-                                        onUpdatePreferences = { updated ->
-                                            scope.launch { repository.updatePreferences(updated) }
-                                        },
-                                        isDarkMode = isDarkMode,
-                                        onNavigateToThemes = {
-                                            currentTab = MainTab.THEMES
-                                        }
-                                    )
+                            Crossfade(
+                                targetState = currentTab,
+                                animationSpec = tween(durationMillis = 200),
+                                label = "main_tab_crossfade"
+                            ) { tab ->
+                                when (tab) {
+                                    MainTab.LAYOUTS -> {
+                                        HomeScreen(
+                                            preferences = preferences,
+                                            onUpdatePreferences = { updated ->
+                                                scope.launch { repository.updatePreferences(updated) }
+                                            },
+                                            isDarkMode = isDarkMode
+                                        )
+                                    }
+                                    MainTab.THEMES -> {
+                                        ThemePickerScreen(
+                                            preferences = preferences,
+                                            onUpdatePreferences = { updated ->
+                                                scope.launch { repository.updatePreferences(updated) }
+                                            },
+                                            isDarkMode = isDarkMode,
+                                            isAdFree = isAdFree,
+                                            hasProAccess = hasProAccess,
+                                            priceText = priceText,
+                                            onGrantTemporaryPro = {
+                                                repository.grantTemporaryProPass()
+                                            },
+                                            onOpenAdFreeDialog = {
+                                                showAdFreeDialog = true
+                                            }
+                                        )
+                                    }
+                                    MainTab.SETTINGS -> {
+                                        SettingsScreen(
+                                            preferences = preferences,
+                                            onUpdatePreferences = { updated ->
+                                                scope.launch { repository.updatePreferences(updated) }
+                                            },
+                                            isDarkMode = isDarkMode,
+                                            isAdFree = isAdFree,
+                                            priceText = priceText,
+                                            onOpenAdFreeDialog = {
+                                                showAdFreeDialog = true
+                                            },
+                                            onClearLearnedWords = {
+                                                scope.launch { repository.clearAllUserWords() }
+                                            },
+                                            onNavigateToThemes = {
+                                                currentTab = MainTab.THEMES
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+
+                    if (showAdFreeDialog) {
+                        AdFreeUpgradeDialog(
+                            isAdFree = isAdFree,
+                            priceText = priceText,
+                            isDarkMode = isDarkMode,
+                            onPurchaseClick = {
+                                activity?.let { act ->
+                                    billingManager.launchAdFreePurchase(act)
+                                }
+                                showAdFreeDialog = false
+                            },
+                            onRestoreClick = {
+                                billingManager.queryExistingPurchases { owned ->
+                                    Toast.makeText(
+                                        context,
+                                        if (owned) "Ad-Free Pass restored!" else "No previous purchase found.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            onDismiss = { showAdFreeDialog = false }
+                        )
+                    }
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        if (::billingManager.isInitialized) {
+            billingManager.endConnection()
+        }
+        super.onDestroy()
     }
 }
