@@ -1,7 +1,7 @@
 # Privacy Policy — TeluguSmart Keyboard
 
 **Effective Date:** December 28, 2026  
-**Developer:** DpTech (`prasadkalepu315@gmail.com`)  
+**Developer:** DpTech (`dptechsupport10@gmail.com`)  
 **Package Name:** `com.telugusmart.keyboard`
 
 TeluguSmart Keyboard ("we", "our", or "the App") respects your privacy. This Privacy Policy explains how information is handled when you use our Android keyboard and companion application.
@@ -32,5 +32,5 @@ TeluguSmart Keyboard ("we", "our", or "the App") respects your privacy. This Pri
 
 ## 6. Contact Us
 If you have any questions about this Privacy Policy or data practices, contact:  
-**Email:** `prasadkalepu315@gmail.com`  
+**Email:** `dptechsupport10@gmail.com`  
 **Repository:** https://github.com/prasad-dp/TeluguSmart
