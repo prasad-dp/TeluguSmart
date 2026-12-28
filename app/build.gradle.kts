@@ -17,7 +17,7 @@ android {
     applicationId = "com.aistudio.telugusmartkeyboard.vkyxqz"
     minSdk = 24
     targetSdk = 36
-    versionCode = 2
+    versionCode = 1
     versionName = "1.0.0"
 
     androidResources {
@@ -49,7 +49,11 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      isMinifyEnabled = true
+      isShrinkResources = true
+      ndk {
+        debugSymbolLevel = "SYMBOL_TABLE"
+      }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       val releaseKeystore = signingConfigs.getByName("release").storeFile
       if (releaseKeystore != null && releaseKeystore.exists()) {
