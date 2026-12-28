@@ -18,9 +18,11 @@ android {
     minSdk = 24
     targetSdk = 36
     versionCode = 2
-    versionName = "1.1"
+    versionName = "1.0.0"
 
-    resourceConfigurations += listOf("en", "te")
+    androidResources {
+      localeFilters += listOf("en", "te")
+    }
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
