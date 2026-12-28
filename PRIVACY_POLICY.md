@@ -2,7 +2,7 @@
 
 **Effective Date:** December 28, 2026  
 **Developer:** DpTech (`prasadkalepu315@gmail.com`)  
-**Package Name:** `com.aistudio.telugusmartkeyboard.vkyxqz`
+**Package Name:** `com.telugusmart.keyboard`
 
 TeluguSmart Keyboard ("we", "our", or "the App") respects your privacy. This Privacy Policy explains how information is handled when you use our Android keyboard and companion application.
 
