@@ -87,7 +87,17 @@ enum class HapticStrength(
     STRONG("strong", "Strong (Crisp)", 45L)
 }
 
+enum class AppLanguage(
+    val code: String,
+    val displayName: String,
+    val nativeName: String
+) {
+    ENGLISH("en", "English", "English"),
+    TELUGU("te", "Telugu", "తెలుగు")
+}
+
 data class KeyboardPreferences(
+    val appLanguage: AppLanguage = AppLanguage.ENGLISH,
     val themeType: KeyboardThemeType = KeyboardThemeType.MIDNIGHT_SLATE,
     val activeEffect: KeyboardEffectType = KeyboardEffectType.CYBER_CYAN,
     val keyHapticFeedback: Boolean = true,

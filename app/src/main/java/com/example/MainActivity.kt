@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -49,6 +50,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -72,6 +74,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.ads.AdManager
 import com.example.billing.BillingManager
+import com.example.data.AppLanguage
 import com.example.data.KeyboardPreferences
 import com.example.ui.components.AdFreeUpgradeDialog
 import com.example.ui.components.TeluguSmartLogo
@@ -83,7 +86,9 @@ import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.BrandPrimaryDark
 import com.example.ui.theme.DarkBorder
 import com.example.ui.theme.LightBorder
+import com.example.ui.theme.LocalAppStrings
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.appStringsFor
 import kotlinx.coroutines.launch
 
 enum class MainTab(
@@ -183,7 +188,9 @@ class MainActivity : ComponentActivity() {
             }
 
             MyApplicationTheme(darkTheme = isDarkMode) {
-                if (showSetupWizard) {
+                CompositionLocalProvider(LocalAppStrings provides appStringsFor(preferences.appLanguage)) {
+                    val strings = LocalAppStrings.current
+                    if (showSetupWizard) {
                     SetupWizardScreen(
                         isDarkMode = isDarkMode,
                         onToggleDarkMode = toggleDarkMode,
@@ -221,14 +228,14 @@ class MainActivity : ComponentActivity() {
                                         )
                                         Column {
                                             Text(
-                                                text = "TeluguSmart",
+                                                text = strings.appTitle,
                                                 fontSize = 17.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 letterSpacing = 0.2.sp
                                             )
                                             Text(
-                                                text = "తెలుగు కీబోర్డ్ • Smart & Fast",
+                                                text = strings.appSubtitle,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 color = activeBrand
@@ -263,7 +270,7 @@ class MainActivity : ComponentActivity() {
                                                 modifier = Modifier.size(14.dp)
                                             )
                                             Text(
-                                                text = if (isAdFree) "PRO" else "Ad-Free",
+                                                text = if (isAdFree) strings.proPill else strings.adFreePill,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isAdFree) activeBrand else Color(0xFFD97706)
@@ -304,12 +311,33 @@ class MainActivity : ComponentActivity() {
                                             DropdownMenuItem(
                                                 leadingIcon = {
                                                     Icon(
+                                                        imageVector = Icons.Default.Translate,
+                                                        contentDescription = null,
+                                                        tint = activeBrand
+                                                    )
+                                                },
+                                                text = { Text(strings.switchLanguageMenu) },
+                                                onClick = {
+                                                    showMenu = false
+                                                    val nextLang = if (preferences.appLanguage == AppLanguage.ENGLISH) {
+                                                        AppLanguage.TELUGU
+                                                    } else {
+                                                        AppLanguage.ENGLISH
+                                                    }
+                                                    scope.launch {
+                                                        repository.updatePreferences(preferences.copy(appLanguage = nextLang))
+                                                    }
+                                                }
+                                            )
+                                            DropdownMenuItem(
+                                                leadingIcon = {
+                                                    Icon(
                                                         imageVector = Icons.Default.WorkspacePremium,
                                                         contentDescription = null,
                                                         tint = Color(0xFFF59E0B)
                                                     )
                                                 },
-                                                text = { Text(if (isAdFree) "Ad-Free Pass (Active)" else "Go Ad-Free ($priceText)") },
+                                                text = { Text(if (isAdFree) strings.adFreeActiveTitle else "${strings.goAdFreeTitle} ($priceText)") },
                                                 onClick = {
                                                     showMenu = false
                                                     showAdFreeDialog = true
@@ -323,7 +351,7 @@ class MainActivity : ComponentActivity() {
                                                         tint = activeBrand
                                                     )
                                                 },
-                                                text = { Text("Re-run Setup Wizard") },
+                                                text = { Text(strings.rerunSetupWizard) },
                                                 onClick = {
                                                     showMenu = false
                                                     showSetupWizard = true
@@ -337,7 +365,7 @@ class MainActivity : ComponentActivity() {
                                                         tint = activeBrand
                                                     )
                                                 },
-                                                text = { Text("Share Keyboard") },
+                                                text = { Text(strings.shareKeyboard) },
                                                 onClick = {
                                                     showMenu = false
                                                     try {
@@ -373,19 +401,24 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 MainTab.entries.forEach { tab ->
                                     val isSelected = currentTab == tab
+                                    val tabTitle = when (tab) {
+                                        MainTab.LAYOUTS -> strings.tabLayouts
+                                        MainTab.THEMES -> strings.tabThemes
+                                        MainTab.SETTINGS -> strings.tabSettings
+                                    }
                                     NavigationBarItem(
                                         selected = isSelected,
                                         onClick = { currentTab = tab },
                                         icon = {
                                             Icon(
                                                 imageVector = tab.icon,
-                                                contentDescription = tab.title,
+                                                contentDescription = tabTitle,
                                                 modifier = Modifier.size(24.dp)
                                             )
                                         },
                                         label = {
                                             Text(
-                                                text = tab.title,
+                                                text = tabTitle,
                                                 fontSize = 12.sp,
                                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                                             )
@@ -490,6 +523,7 @@ class MainActivity : ComponentActivity() {
                             onDismiss = { showAdFreeDialog = false }
                         )
                     }
+                }
                 }
             }
         }

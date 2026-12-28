@@ -67,6 +67,14 @@ class KeyboardRepository(
             OneHandedMode.OFF
         }
 
+        val appLangName = prefs.getString("app_language", AppLanguage.ENGLISH.name)
+            ?: AppLanguage.ENGLISH.name
+        val appLanguage = try {
+            AppLanguage.valueOf(appLangName)
+        } catch (_: Exception) {
+            AppLanguage.ENGLISH
+        }
+
         val customAccent = if (prefs.contains("custom_accent_color")) {
             prefs.getLong("custom_accent_color", 0L)
         } else {
@@ -74,6 +82,7 @@ class KeyboardRepository(
         }
 
         return KeyboardPreferences(
+            appLanguage = appLanguage,
             themeType = theme,
             activeEffect = effect,
             keyHapticFeedback = prefs.getBoolean("key_haptic", true),
@@ -104,6 +113,7 @@ class KeyboardRepository(
 
     fun updatePreferences(newPrefs: KeyboardPreferences) {
         prefs.edit().apply {
+            putString("app_language", newPrefs.appLanguage.name)
             putString("theme_type", newPrefs.themeType.name)
             putString("active_effect", newPrefs.activeEffect.name)
             putBoolean("key_haptic", newPrefs.keyHapticFeedback)

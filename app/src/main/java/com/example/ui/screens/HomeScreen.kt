@@ -113,6 +113,7 @@ import com.example.ui.theme.BrandPrimaryDark
 import com.example.ui.theme.BrandSecondary
 import com.example.ui.theme.DarkBorder
 import com.example.ui.theme.LightBorder
+import com.example.ui.theme.LocalAppStrings
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -132,6 +133,7 @@ fun HomeScreen(
     isDarkMode: Boolean
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
     val coroutineScope = rememberCoroutineScope()
 
     val app = context.applicationContext as? TeluguSmartApplication
@@ -428,7 +430,7 @@ fun HomeScreen(
                         )
 
                         Text(
-                            text = "తెలుగు టైపింగ్ • Ultra-Fast • 100% On-Device",
+                            text = strings.homeTagline,
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -482,8 +484,8 @@ fun HomeScreen(
                                             .background(if (isImeEnabled) Color(0xFF10B981) else Color(0xFFEF4444))
                                     )
                                     Text(
-                                        text = if (!isImeEnabled) "కీబోర్డ్ ఆఫ్‌లో ఉంది (Keyboard Disabled)"
-                                        else "డిఫాల్ట్ కీబోర్డ్‌గా సెట్ చేయండి (Set as Default)",
+                                        text = if (!isImeEnabled) strings.keyboardDisabledTitle
+                                        else strings.setDefaultTitle,
                                         fontSize = 13.5.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface
@@ -565,8 +567,8 @@ fun HomeScreen(
                                                 modifier = Modifier.offset { IntOffset(0, tapIconBob.roundToInt()) }
                                             )
                                             Text(
-                                                text = if (!isImeEnabled) "కీబోర్డ్ ఆన్ చేయండి (Enable Keyboard)"
-                                                else "డిఫాల్ట్ గా ఎంచుకోండి (Select Keyboard)",
+                                                text = if (!isImeEnabled) strings.enableKeyboardBtn
+                                                else strings.selectKeyboardBtn,
                                                 fontSize = 14.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White
@@ -591,13 +593,13 @@ fun HomeScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Keyboard Layouts",
+                            text = strings.keyboardLayoutsTitle,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "మీకు అనుకూలమైన లేఅవుట్‌ను ఎంచుకోండి",
+                            text = strings.keyboardLayoutsSubtitle,
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -608,7 +610,7 @@ fun HomeScreen(
                         color = BrandPrimary.copy(alpha = 0.12f)
                     ) {
                         Text(
-                            text = "${layouts.size} Layouts",
+                            text = "${layouts.size} ${strings.layoutsCountSuffix}",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = BrandPrimary,
@@ -675,7 +677,7 @@ fun HomeScreen(
                                     )
                                 }
                                 Text(
-                                    text = "Typing Sandbox (టైపింగ్ ప్రాక్టీస్)",
+                                    text = strings.typingSandboxTitle,
                                     fontSize = 13.5.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -719,7 +721,7 @@ fun HomeScreen(
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
-                                            text = if (isKeyboardVisible) "Hide" else "Test Keyboard",
+                                            text = if (isKeyboardVisible) strings.hideBtn else strings.testKeyboardBtn,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White
@@ -747,7 +749,7 @@ fun HomeScreen(
                                 sandboxOutput = TeluguTransliterationEngine.convertPhonetic(input)
                             },
                             placeholder = {
-                                Text("ఇక్కడ టైప్ చేయండి (Type here to test)...", fontSize = 12.sp)
+                                Text(strings.sandboxPlaceholder, fontSize = 12.sp)
                             },
                             shape = RoundedCornerShape(10.dp),
                             singleLine = true,

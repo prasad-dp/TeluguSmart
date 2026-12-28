@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -70,6 +71,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.AppLanguage
 import com.example.data.HapticStrength
 import com.example.data.KeyboardPreferences
 import com.example.data.KeyboardSoundProfile
@@ -80,6 +82,7 @@ import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.BrandSecondary
 import com.example.ui.theme.DarkBorder
 import com.example.ui.theme.LightBorder
+import com.example.ui.theme.LocalAppStrings
 
 data class SettingItem(
     val id: String,
@@ -101,6 +104,7 @@ fun SettingsScreen(
     onNavigateToThemes: () -> Unit
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
     val scrollState = rememberScrollState()
 
     var activeDialog by remember { mutableStateOf<String?>(null) }
@@ -127,34 +131,35 @@ fun SettingsScreen(
 
     // Semantic Section Groups
     val appearanceGroup = listOf(
-        SettingItem("themes", "Themes & Wallpapers", "Customize keyboard background & colors", Icons.Default.Palette, brandTeal),
-        SettingItem("key_borders", "Show Key Borders", if (keyBorderEnabled) "On • Outlines visible" else "Off • Borderless keys", Icons.Default.GridOn, brandEmerald),
-        SettingItem("height", "Keyboard Height", "${currentHeightPercent}% Scale", Icons.Default.Height, brandTeal),
-        SettingItem("effects", "Tap Effects & Particle Animations", "Neon glow, ripple & heart effects", Icons.Default.AutoAwesome, brandEmerald)
+        SettingItem("themes", strings.settingThemesTitle, strings.settingThemesSub, Icons.Default.Palette, brandTeal),
+        SettingItem("key_borders", strings.settingKeyBordersTitle, if (keyBorderEnabled) "On • Outlines visible" else "Off • Borderless keys", Icons.Default.GridOn, brandEmerald),
+        SettingItem("height", strings.settingHeightTitle, "${currentHeightPercent}% Scale", Icons.Default.Height, brandTeal),
+        SettingItem("effects", strings.settingTapEffectsTitle, strings.settingTapEffectsSub, Icons.Default.AutoAwesome, brandEmerald)
     )
 
     val typingGroup = listOf(
-        SettingItem("typing", "Typing & Next-Word Prediction", "Suggestions, transliteration & auto-caps", Icons.Default.Keyboard, brandTeal),
-        SettingItem("gestures", "Handwriting & Glide Typing", "Swipe trail & gesture composition", Icons.Default.Gesture, brandEmerald)
+        SettingItem("app_language", strings.settingAppLanguage, preferences.appLanguage.nativeName, Icons.Default.Translate, brandEmerald),
+        SettingItem("typing", strings.settingTypingTitle, strings.settingTypingSub, Icons.Default.Keyboard, brandTeal),
+        SettingItem("gestures", strings.settingGesturesTitle, strings.settingGesturesSub, Icons.Default.Gesture, brandEmerald)
     )
 
     val soundGroup = listOf(
-        SettingItem("sound", "Sound & Vibration Feedback", if (soundEnabled || hapticEnabled) "Active • Click & haptics" else "Silent mode", Icons.AutoMirrored.Filled.VolumeUp, brandTeal)
+        SettingItem("sound", strings.settingSoundTitle, if (soundEnabled || hapticEnabled) "Active • Click & haptics" else "Silent mode", Icons.AutoMirrored.Filled.VolumeUp, brandTeal)
     )
 
     val layoutGroup = listOf(
-        SettingItem("one_handed", "One-Handed Mode & Docking", when (oneHandedMode) {
+        SettingItem("one_handed", strings.settingOneHandedTitle, when (oneHandedMode) {
             OneHandedMode.OFF -> "Full Width"
             OneHandedMode.LEFT -> "Left Hand Docked"
             OneHandedMode.RIGHT -> "Right Hand Docked"
         }, Icons.Default.PhoneAndroid, brandEmerald),
-        SettingItem("emojis", "Emojis, Numbers & Symbols", if (numberRowEnabled) "Number row enabled" else "Standard layout", Icons.Default.EmojiEmotions, brandTeal)
+        SettingItem("emojis", strings.settingEmojisTitle, if (numberRowEnabled) "Number row enabled" else "Standard layout", Icons.Default.EmojiEmotions, brandTeal)
     )
 
     val dataGroup = listOf(
-        SettingItem("premium", "Ad-Free Lifetime Pass", if (isAdFree) "Active • Thank you for supporting!" else "One-time $priceText • No monthly fees", Icons.Default.WorkspacePremium, Color(0xFFF59E0B)),
-        SettingItem("clear_data", "Clear Learned Words", "Reset personal dictionary & cache", Icons.Default.DeleteOutline, Color(0xFFEF4444)),
-        SettingItem("help", "Help & User Guide", "Telugu typing tips & shortcuts", Icons.AutoMirrored.Filled.HelpOutline, brandEmerald)
+        SettingItem("premium", strings.settingAdFreeTitle, if (isAdFree) strings.adFreeActiveSub else "$priceText • ${strings.oneTimeNoFeesSub}", Icons.Default.WorkspacePremium, Color(0xFFF59E0B)),
+        SettingItem("clear_data", strings.settingClearDataTitle, strings.settingClearDataSub, Icons.Default.DeleteOutline, Color(0xFFEF4444)),
+        SettingItem("help", strings.settingHelpTitle, strings.settingHelpSub, Icons.AutoMirrored.Filled.HelpOutline, brandEmerald)
     )
 
     @Composable
@@ -353,16 +358,16 @@ fun SettingsScreen(
                     }
                     Column {
                         Text(
-                            text = if (isAdFree) "Ad-Free Lifetime Active" else "Go Ad-Free Forever",
+                            text = if (isAdFree) strings.adFreeActiveTitle else strings.goAdFreeTitle,
                             fontSize = 15.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = if (isAdFree) {
-                                "All ads removed • Pro features unlocked"
+                                strings.adFreeActiveSub
                             } else {
-                                "One-time $priceText • Zero monthly fees"
+                                "$priceText • ${strings.oneTimeNoFeesSub}"
                             },
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -387,11 +392,11 @@ fun SettingsScreen(
             }
         }
 
-        SettingsGroupCard("🎨 APPEARANCE & THEME (రూపురేఖలు & థీమ్)", appearanceGroup)
-        SettingsGroupCard("⌨️ TYPING & LANGUAGE (టైపింగ్ & భాష)", typingGroup)
-        SettingsGroupCard("🔊 SOUND & VIBRATION (ధ్వని & వైబ్రేషన్)", soundGroup)
-        SettingsGroupCard("📱 LAYOUT & KEYS (కీబోర్డ్ లేఅవుట్)", layoutGroup)
-        SettingsGroupCard("🛡️ DATA & SUPPORT (సహాయం & డేటా)", dataGroup)
+        SettingsGroupCard(strings.secAppearance, appearanceGroup)
+        SettingsGroupCard(strings.secTypingLanguage, typingGroup)
+        SettingsGroupCard(strings.secSoundVibration, soundGroup)
+        SettingsGroupCard(strings.secLayoutKeys, layoutGroup)
+        SettingsGroupCard(strings.secDataSupport, dataGroup)
 
         if (!isAdFree) {
             Spacer(modifier = Modifier.height(6.dp))
@@ -406,6 +411,45 @@ fun SettingsScreen(
 
     // Modal Dialogs for Setting Controls
     when (activeDialog) {
+        "app_language" -> {
+            AlertDialog(
+                onDismissRequest = { activeDialog = null },
+                title = { Text(strings.settingAppLanguage, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppLanguage.entries.forEach { lang ->
+                            val selected = preferences.appLanguage == lang
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    onUpdatePreferences(preferences.copy(appLanguage = lang))
+                                    activeDialog = null
+                                },
+                                label = {
+                                    Text(
+                                        text = "${lang.nativeName} (${lang.displayName})",
+                                        fontSize = 14.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = brandEmerald,
+                                    selectedLabelColor = Color.White
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("app_lang_${lang.code}")
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { activeDialog = null }) {
+                        Text(strings.doneBtn, color = brandEmerald, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
         "height" -> {
             AlertDialog(
                 onDismissRequest = { activeDialog = null },

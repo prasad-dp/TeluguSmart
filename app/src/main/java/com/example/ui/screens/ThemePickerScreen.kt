@@ -95,6 +95,7 @@ import com.example.ui.keyboard.EffectCardItem
 import com.example.ui.keyboard.KeyboardRootView
 import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.BrandPrimaryDark
+import com.example.ui.theme.LocalAppStrings
 import kotlinx.coroutines.launch
 
 data class ThemeColorCardItem(
@@ -121,6 +122,7 @@ fun ThemePickerScreen(
     onOpenAdFreeDialog: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
     val activity = context as? Activity
     val activeBrand = if (isDarkMode) BrandPrimaryDark else BrandPrimary
     var showRewardedDialog by remember { mutableStateOf(false) }
@@ -272,7 +274,7 @@ fun ThemePickerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Colors",
+                        text = strings.colorsSection,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
@@ -281,7 +283,7 @@ fun ThemePickerScreen(
                     if (!isKeyboardPoppedUp) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = BrandPrimary.copy(alpha = 0.12f),
+                            color = activeBrand.copy(alpha = 0.12f),
                             modifier = Modifier.clickable { isKeyboardPoppedUp = true }
                         ) {
                             Row(
@@ -289,8 +291,8 @@ fun ThemePickerScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Icon(Icons.Default.Keyboard, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
-                                Text("Preview Keyboard", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
+                                Icon(Icons.Default.Keyboard, contentDescription = null, tint = activeBrand, modifier = Modifier.size(16.dp))
+                                Text(strings.previewKeyboardBtn, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = activeBrand)
                             }
                         }
                     }
@@ -409,13 +411,13 @@ fun ThemePickerScreen(
                     ) {
                         Column {
                             Text(
-                                text = "Key Tap Effects",
+                                text = strings.keyTapEffectsTitle,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = "Choose an animation effect for key taps",
+                                text = strings.keyTapEffectsSubtitle,
                                 fontSize = 11.5.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -424,14 +426,14 @@ fun ThemePickerScreen(
                         if (!isKeyboardPoppedUp) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = BrandPrimary.copy(alpha = 0.12f),
+                                color = activeBrand.copy(alpha = 0.12f),
                                 modifier = Modifier.clickable { isKeyboardPoppedUp = true }
                             ) {
                                 Text(
-                                    text = "Test Live ⌨",
+                                    text = strings.testLiveBtn,
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = BrandPrimary,
+                                    color = activeBrand,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
@@ -482,17 +484,17 @@ fun ThemePickerScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "My themes (నా థీమ్స్)",
+                        text = strings.myThemesTitle,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     if (preferences.customPhotoPreset != null || preferences.customPhotoUri != null) {
                         Text(
-                            text = "Customize",
+                            text = strings.customizeBtn,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = BrandPrimary,
+                            color = activeBrand,
                             modifier = Modifier
                                 .clickable {
                                     editingPhotoUri = preferences.customPhotoUri
@@ -545,10 +547,10 @@ fun ThemePickerScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Custom Theme",
+                            text = strings.customThemeCard,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = BrandPrimary
+                            color = activeBrand
                         )
                     }
                 }
@@ -645,16 +647,16 @@ fun ThemePickerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Background images",
+                            text = strings.backgroundImagesTitle,
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "15 Wallpapers",
+                            text = strings.wallpapersCount,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = BrandPrimary
+                            color = activeBrand
                         )
                     }
 

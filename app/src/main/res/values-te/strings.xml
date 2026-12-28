@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">తెలుగుస్మార్ట్ కీబోర్డ్</string>
+    <string name="ime_service_name">తెలుగుస్మార్ట్ కీబోర్డ్ (తెలుగు)</string>
+    <string name="subtype_tenglish">తెలుగు (టెంగ్లిష్ ఫోనెటిక్)</string>
+    <string name="subtype_inscript">తెలుగు (వర్ణమాల ఇన్‌స్క్రిప్ట్)</string>
+    <string name="subtype_english">ఇంగ్లీష్ (US)</string>
+</resources>
