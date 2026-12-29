@@ -374,7 +374,9 @@ fun HomeScreen(
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .testTag("home_layouts_grid")
         ) {
             // HERO BRAND LOGO BANNER WITH BREATHING FLOAT & RADIANT HALO
             item(span = { GridItemSpan(2) }) {
