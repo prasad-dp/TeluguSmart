@@ -64,7 +64,7 @@ fun SuggestionStrip(
             .fillMaxWidth()
             .background(palette.suggestionBackground)
     ) {
-        // Quick Action Utility Toolbar (Desh Keyboard Pro Bar)
+        // TeluguSmart Signature Utility Bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()

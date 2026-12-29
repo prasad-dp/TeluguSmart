@@ -69,7 +69,10 @@ fun KeyboardRootView(
     onDeleteClipboard: ((ClipboardSnippet) -> Unit)? = null,
     onClearUnpinnedClipboard: (() -> Unit)? = null,
     onLearnUserWord: ((String, String) -> Unit)? = null,
-    onDismissKeyboard: (() -> Unit)? = null
+    onDismissKeyboard: (() -> Unit)? = null,
+    initialLayoutMode: KeyboardLayoutMode = KeyboardLayoutMode.TENGLISH,
+    initialPanel: KeyboardPanel = KeyboardPanel.NONE,
+    onComposingTextChange: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -77,12 +80,17 @@ fun KeyboardRootView(
         KeyboardThemeColors.getPalette(preferences.themeType, preferences.customAccentColor)
     }
 
-    var layoutMode by remember { mutableStateOf(KeyboardLayoutMode.TENGLISH) }
-    var activePanel by remember { mutableStateOf(KeyboardPanel.NONE) }
+    var layoutMode by remember { mutableStateOf(initialLayoutMode) }
+    var activePanel by remember { mutableStateOf(initialPanel) }
     var isShifted by remember { mutableStateOf(false) }
     var isMoreSymbols by remember { mutableStateOf(false) }
     var showChangeKeyboardDialog by remember { mutableStateOf(false) }
     var oneHandedMode by remember(preferences.oneHandedMode) { mutableStateOf(preferences.oneHandedMode) }
+
+    LaunchedEffect(initialLayoutMode, initialPanel) {
+        layoutMode = initialLayoutMode
+        activePanel = initialPanel
+    }
 
     LaunchedEffect(Unit) {
         SoundFeedbackHelper.initialize(context)
@@ -111,6 +119,12 @@ fun KeyboardRootView(
         } else {
             Triple("", "", "")
         }
+    }
+
+    LaunchedEffect(activeComposingToken, teluguSug) {
+        onComposingTextChange?.invoke(
+            if (activeComposingToken.isNotEmpty()) teluguSug.ifEmpty { activeComposingToken } else ""
+        )
     }
 
     // Helper to send text to InputConnection or local sandbox callback

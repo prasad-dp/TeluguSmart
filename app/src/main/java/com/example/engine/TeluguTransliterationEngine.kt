@@ -207,7 +207,7 @@ object TeluguTransliterationEngine {
         "levu" to "లేవు",
         "ledu" to "లేదు",
 
-        // Conversational & Festival additions (Desh Synthesized expansion)
+        // Conversational & Festival additions
         "visheshalu" to "విశేషాలు",
         "viseshalu" to "విశేషాలు",
         "sangathulu" to "సంగతులు",

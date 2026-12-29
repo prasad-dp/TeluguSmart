@@ -43,6 +43,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -187,7 +189,10 @@ fun KeyComponent(
                     color = palette.keySecondaryText,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Medium,
-                    lineHeight = 10.sp,
+                    style = TextStyle(
+                        lineHeight = 10.sp,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false)
+                    ),
                     modifier = Modifier.padding(top = 1.dp)
                 )
             }
@@ -242,13 +247,16 @@ fun KeyComponent(
                         color = textCol,
                         fontSize = if (primaryText.length > 2) 13.sp else 17.sp,
                         fontWeight = if (isSpecial || isAccent) FontWeight.Bold else FontWeight.Normal,
-                        lineHeight = 18.sp
+                        style = TextStyle(
+                            lineHeight = 20.sp,
+                            platformStyle = PlatformTextStyle(includeFontPadding = false)
+                        )
                     )
                 }
             }
         }
 
-        // Magnified Key Press Character Popup Bubble (desh keyboard style)
+        // Magnified Key Press Character Popup Bubble
         if (showPopup) {
             KeyPopupBubble(
                 text = primaryText,
@@ -284,7 +292,8 @@ private fun KeyPopupBubble(
                 text = text,
                 color = palette.keyText,
                 fontSize = if (text.length > 2) 15.sp else 22.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
             )
         }
     }

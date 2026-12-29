@@ -81,8 +81,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -107,6 +109,8 @@ import com.example.ui.components.HandwritingMockup
 import com.example.ui.components.TranslitMockup
 import com.example.ui.components.VarnamalaMockup
 import com.example.ui.components.VoiceMockup
+import com.example.ui.keyboard.KeyboardLayoutMode
+import com.example.ui.keyboard.KeyboardPanel
 import com.example.ui.keyboard.KeyboardRootView
 import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.BrandPrimaryDark
@@ -142,12 +146,26 @@ fun HomeScreen(
 
     var selectedLayoutId by remember { mutableStateOf("telugu_translit") }
     var sandboxInput by remember { mutableStateOf("") }
+    var sandboxComposing by remember { mutableStateOf("") }
     var sandboxOutput by remember { mutableStateOf("") }
     var isKeyboardVisible by remember { mutableStateOf(false) }
 
     // IME STATUS TRACKING FOR ANIMATED ENABLE KEYBOARD BANNER
     var isImeEnabled by remember { mutableStateOf(false) }
     var isImeSelected by remember { mutableStateOf(false) }
+
+    val isImeReady = isImeEnabled && isImeSelected
+    var useVirtualSandbox by remember(isImeReady) { mutableStateOf(!isImeReady) }
+    val sandboxFocusRequester = remember { FocusRequester() }
+    val softwareKeyboardController = LocalSoftwareKeyboardController.current
+
+    val sandboxLayoutMode = when (selectedLayoutId) {
+        "english" -> KeyboardLayoutMode.ENGLISH
+        "handwriting" -> KeyboardLayoutMode.HANDWRITING
+        "varnamala" -> KeyboardLayoutMode.NATIVE_TELUGU
+        else -> KeyboardLayoutMode.TENGLISH
+    }
+    val sandboxPanel = if (selectedLayoutId == "voice") KeyboardPanel.VOICE else KeyboardPanel.NONE
 
     val checkImeStatus = {
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
@@ -629,6 +647,10 @@ fun HomeScreen(
                     isDarkMode = isDarkMode,
                     onClick = {
                         selectedLayoutId = layout.id
+                        if (useVirtualSandbox) {
+                            softwareKeyboardController?.hide()
+                            isKeyboardVisible = true
+                        }
                         Toast.makeText(context, "Layout: ${layout.title}", Toast.LENGTH_SHORT).show()
                     }
                 )
@@ -684,7 +706,56 @@ fun HomeScreen(
                                 )
                             }
 
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                // Virtual vs System IME indicator / toggle
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (useVirtualSandbox) {
+                                        BrandPrimary.copy(alpha = 0.14f)
+                                    } else {
+                                        Color(0xFF0EA5E9).copy(alpha = 0.15f)
+                                    },
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            if (isImeReady) {
+                                                useVirtualSandbox = !useVirtualSandbox
+                                                if (useVirtualSandbox) {
+                                                    softwareKeyboardController?.hide()
+                                                    isKeyboardVisible = true
+                                                } else {
+                                                    isKeyboardVisible = false
+                                                    sandboxFocusRequester.requestFocus()
+                                                    softwareKeyboardController?.show()
+                                                }
+                                            } else {
+                                                if (!isImeEnabled) {
+                                                    val intent = Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)
+                                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                    context.startActivity(intent)
+                                                } else {
+                                                    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                                                    imm?.showInputMethodPicker()
+                                                }
+                                            }
+                                        }
+                                ) {
+                                    Text(
+                                        text = when {
+                                            !isImeReady -> "Virtual • Set Default"
+                                            useVirtualSandbox -> "Virtual"
+                                            else -> "System IME"
+                                        },
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (useVirtualSandbox) BrandPrimary else Color(0xFF0284C7),
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
+                                    )
+                                }
+
                                 if (sandboxInput.isNotEmpty()) {
                                     IconButton(
                                         onClick = {
@@ -707,7 +778,16 @@ fun HomeScreen(
                                     color = BrandPrimary,
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .clickable { isKeyboardVisible = !isKeyboardVisible }
+                                        .clickable {
+                                            if (useVirtualSandbox) {
+                                                softwareKeyboardController?.hide()
+                                                isKeyboardVisible = !isKeyboardVisible
+                                            } else {
+                                                isKeyboardVisible = false
+                                                sandboxFocusRequester.requestFocus()
+                                                softwareKeyboardController?.show()
+                                            }
+                                        }
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -721,7 +801,7 @@ fun HomeScreen(
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
-                                            text = if (isKeyboardVisible) strings.hideBtn else strings.testKeyboardBtn,
+                                            text = if (useVirtualSandbox && isKeyboardVisible) strings.hideBtn else strings.testKeyboardBtn,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = Color.White
@@ -733,21 +813,30 @@ fun HomeScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Input Field with Instant Touch Detection for Sandbox
+                        // Input Field: Virtual Mode prevents wrong system IME popup; System Mode uses real TeluguSmart IME
                         val sandboxInteractionSource = remember { MutableInteractionSource() }
                         val isSandboxPressed by sandboxInteractionSource.collectIsPressedAsState()
-                        if (isSandboxPressed) {
-                            LaunchedEffect(isSandboxPressed) {
-                                isKeyboardVisible = true
+                        LaunchedEffect(isSandboxPressed, useVirtualSandbox) {
+                            if (isSandboxPressed) {
+                                if (useVirtualSandbox) {
+                                    softwareKeyboardController?.hide()
+                                    isKeyboardVisible = true
+                                } else {
+                                    isKeyboardVisible = false
+                                    softwareKeyboardController?.show()
+                                }
                             }
                         }
 
                         OutlinedTextField(
-                            value = sandboxInput,
+                            value = if (useVirtualSandbox) sandboxInput + sandboxComposing else sandboxInput,
                             onValueChange = { input ->
-                                sandboxInput = input
-                                sandboxOutput = TeluguTransliterationEngine.convertPhonetic(input)
+                                if (!useVirtualSandbox) {
+                                    sandboxInput = input
+                                    sandboxOutput = TeluguTransliterationEngine.convertPhonetic(input)
+                                }
                             },
+                            readOnly = useVirtualSandbox,
                             placeholder = {
                                 Text(strings.sandboxPlaceholder, fontSize = 12.sp)
                             },
@@ -756,13 +845,17 @@ fun HomeScreen(
                             interactionSource = sandboxInteractionSource,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .focusRequester(sandboxFocusRequester)
                                 .onFocusChanged { focusState ->
                                     if (focusState.isFocused) {
-                                        isKeyboardVisible = true
+                                        if (useVirtualSandbox) {
+                                            softwareKeyboardController?.hide()
+                                            isKeyboardVisible = true
+                                        } else {
+                                            isKeyboardVisible = false
+                                            softwareKeyboardController?.show()
+                                        }
                                     }
-                                }
-                                .clickable {
-                                    isKeyboardVisible = true
                                 }
                                 .testTag("home_sandbox_textfield"),
                             colors = OutlinedTextFieldDefaults.colors(
@@ -1007,6 +1100,13 @@ fun HomeScreen(
                         },
                         onDismissKeyboard = {
                             isKeyboardVisible = false
+                        },
+                        initialLayoutMode = sandboxLayoutMode,
+                        initialPanel = sandboxPanel,
+                        onComposingTextChange = { composing ->
+                            sandboxComposing = composing
+                            val combined = sandboxInput + composing
+                            sandboxOutput = TeluguTransliterationEngine.convertPhonetic(combined).ifEmpty { combined }
                         }
                     )
                 }

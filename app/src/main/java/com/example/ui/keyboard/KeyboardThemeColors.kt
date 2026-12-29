@@ -36,18 +36,18 @@ object KeyboardThemeColors {
                 border = Color(0x3338BDF8)
             )
             KeyboardThemeType.MIDNIGHT_SLATE -> KeyboardPalette(
-                background = Color(0xFF0F172A),
-                surface = Color(0xFF1E293B),
-                keyBackground = Color(0xFF273549),
+                background = Color(0xFF0D1322),
+                surface = Color(0xFF162032),
+                keyBackground = Color(0xFF1E293B),
                 keyText = Color(0xFFF8FAFC),
                 keySecondaryText = Color(0xFF94A3B8),
-                specialKeyBackground = Color(0xFF182234),
-                specialKeyText = Color(0xFF60A5FA),
-                accent = Color(0xFF2563EB),
+                specialKeyBackground = Color(0xFF131C2E),
+                specialKeyText = Color(0xFF34D399),
+                accent = Color(0xFF059669),
                 accentText = Color(0xFFFFFFFF),
-                suggestionBackground = Color(0xFF1E293B),
+                suggestionBackground = Color(0xFF111827),
                 suggestionText = Color(0xFFF8FAFC),
-                border = Color(0x3360A5FA)
+                border = Color(0x3D10B981)
             )
             KeyboardThemeType.CLEAN_LIGHT -> KeyboardPalette(
                 background = Color(0xFFF1F5F9),
@@ -63,7 +63,7 @@ object KeyboardThemeColors {
                 suggestionText = Color(0xFF0F172A),
                 border = Color(0x1F000000)
             )
-            KeyboardThemeType.DESH_ROYAL_BLUE -> KeyboardPalette(
+            KeyboardThemeType.SAPPHIRE_INDIGO -> KeyboardPalette(
                 background = Color(0xFF0B192C),
                 surface = Color(0xFF1E3E62),
                 keyBackground = Color(0xFF1E3E62),

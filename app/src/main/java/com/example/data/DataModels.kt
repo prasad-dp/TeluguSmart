@@ -31,9 +31,9 @@ enum class KeyboardThemeType(
 ) {
     // Top Solid & System Dark Themes
     PITCH_BLACK("Pitch Black (AMOLED)", "True deep #000000 black canvas with sharp contrast keys & cyan accent", "Solid & Dark"),
-    MIDNIGHT_SLATE("Midnight Slate (Dark)", "Modern dark navy slate with vibrant royal blue accents (Default)", "Solid & Dark"),
-    CLEAN_LIGHT("Porcelain Light", "Clean crisp white canvas with slate glyphs & cobalt highlights", "Solid & Dark"),
-    DESH_ROYAL_BLUE("Sapphire Indigo", "Classic Telugu royal blue with electric azure enter key", "Solid & Dark"),
+    MIDNIGHT_SLATE("TeluguSmart Obsidian", "Signature deep midnight canvas with luminous emerald accents (Default)", "Solid & Dark"),
+    CLEAN_LIGHT("Ivory Paper", "Clean crisp porcelain canvas with slate glyphs & emerald highlights", "Solid & Dark"),
+    SAPPHIRE_INDIGO("Sapphire Indigo", "Deep royal sapphire with electric azure enter key", "Solid & Dark"),
     SAFFRON_ORANGE("Saffron & Amber", "Festive Telugu saffron with warm golden ember accents", "Solid & Dark"),
     EMERALD_GREEN("Andhra Emerald", "Soothing dark botanical pine with vibrant mint green keycaps", "Solid & Dark"),
 
@@ -43,7 +43,7 @@ enum class KeyboardThemeType(
     COFFEE_ESPRESSO("Caramel Espresso", "Warm creamy latte surface with deep roasted espresso dark typography", "High Contrast"),
     CYBER_NEON_CONTRAST("Cyber Neon Glow", "Obsidian night canvas with high-visibility neon gold & magenta typography", "High Contrast"),
     NORDIC_GLACIER("Nordic Glacier", "Deep arctic navy surface with crystal ice-cyan illuminated glyphs", "High Contrast"),
-    MECHANICAL_GLOW("Mechanical Glow (Cyber)", "Desh-style deep obsidian keyboard with electric cyan circuit key outlines", "High Contrast")
+    MECHANICAL_GLOW("Tactile Cyber", "Deep obsidian keyboard with electric cyan circuit key outlines", "High Contrast")
 }
 
 enum class KeyboardEffectType(
@@ -52,8 +52,8 @@ enum class KeyboardEffectType(
     val description: String
 ) {
     NONE("none", "None", "Clean classic key tap"),
-    CYBER_CYAN("cyber_cyan", "Cyan Aurora (Electric Blue)", "Desh-style electric cyan blue key highlight pulse (<4ms)"),
-    NEON_GREEN("neon_green", "Emerald Neon Pulse", "Desh-style electric neon green border pulse (<4ms)")
+    CYBER_CYAN("cyber_cyan", "Cyan Aurora", "Electric cyan key highlight pulse (<4ms)"),
+    NEON_GREEN("neon_green", "Emerald Pulse", "TeluguSmart signature emerald neon border pulse (<4ms)")
 }
 
 enum class KeyboardSoundProfile(

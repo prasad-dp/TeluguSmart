@@ -181,8 +181,8 @@ fun ThemePickerScreen(
         // Card 2: Royal Ocean Blue (Aa + 4 dots: Blue, Sky, Red, Amber)
         ThemeColorCardItem(
             id = "ocean_blue",
-            themeType = KeyboardThemeType.DESH_ROYAL_BLUE,
-            name = "Ocean Blue",
+            themeType = KeyboardThemeType.SAPPHIRE_INDIGO,
+            name = "Sapphire Indigo",
             bg = Color(0xFF1D4ED8),
             text = Color.White,
             pillColor = Color(0xFF3B82F6),
@@ -233,11 +233,11 @@ fun ThemePickerScreen(
             defaultAccent = Color(0xFF06B6D4),
             dots = listOf(Color(0xFF06B6D4), Color(0xFF22C55E), Color(0xFFF97316), Color(0xFFEF4444), Color(0xFFEAB308), Color(0xFFA855F7))
         ),
-        // Card 7: Desh Mechanical Glow (Obsidian with Cyber Cyan outlines)
+        // Card 7: Tactile Cyber (Obsidian with Cyber Cyan outlines)
         ThemeColorCardItem(
             id = "mechanical_glow",
             themeType = KeyboardThemeType.MECHANICAL_GLOW,
-            name = "Mechanical Glow",
+            name = "Tactile Cyber",
             bg = Color(0xFF090A0F),
             text = Color(0xFF00F0FF),
             pillColor = Color(0xFF161925),
@@ -447,10 +447,10 @@ fun ThemePickerScreen(
                             .fillMaxWidth()
                             .testTag("effects_lazy_row")
                     ) {
-                        // Top Industry Architecture Key Tap Effects + Desh Keyboard Pulses
+                        // Curated Key Tap Effects
                         val curatedEffects = listOf(
-                            Pair(KeyboardEffectType.CYBER_CYAN, "💙 Desh Blue"),
-                            Pair(KeyboardEffectType.NEON_GREEN, "💚 Desh Green"),
+                            Pair(KeyboardEffectType.CYBER_CYAN, "💙 Cyber Cyan"),
+                            Pair(KeyboardEffectType.NEON_GREEN, "💚 Emerald Pulse"),
                             Pair(KeyboardEffectType.NONE, "Clean")
                         )
                         items(curatedEffects) { (effectItem, effectBadge) ->
