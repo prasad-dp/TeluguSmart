@@ -1,5 +1,6 @@
 package com.example.ui.keyboard
 
+import android.content.Intent
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Gif
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.OpenWith
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Translate
@@ -38,10 +40,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.example.MainActivity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -59,6 +65,7 @@ fun SuggestionStrip(
     onTogglePanel: (KeyboardPanel) -> Unit,
     onSwitchLayout: () -> Unit
 ) {
+    val context = LocalContext.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -148,7 +155,7 @@ fun SuggestionStrip(
                     )
                 }
 
-                // 5. Telugu Animated GIFs (Desh Feature)
+                // 5. Telugu Animated GIFs
                 IconButton(
                     onClick = {
                         onTogglePanel(
@@ -267,9 +274,29 @@ fun SuggestionStrip(
                         modifier = Modifier.size(17.dp)
                     )
                 }
+
+                // 12. Open Keyboard Settings
+                IconButton(
+                    onClick = {
+                        try {
+                            val intent = Intent(context, MainActivity::class.java).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            context.startActivity(intent)
+                        } catch (_: Exception) {}
+                    },
+                    modifier = Modifier.size(30.dp).testTag("action_settings")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "Keyboard Settings",
+                        tint = palette.keySecondaryText,
+                        modifier = Modifier.size(17.dp)
+                    )
+                }
             }
 
-            // Quick 1-Tap Telugu / English Language Switch Pill (Iconic Desh Keyboard Feature)
+            // Quick 1-Tap Telugu / English Language Switch Pill
             val isTeluguActive = layoutMode == KeyboardLayoutMode.TENGLISH || layoutMode == KeyboardLayoutMode.NATIVE_TELUGU
             Surface(
                 onClick = onSwitchLayout,
@@ -388,27 +415,28 @@ private fun SuggestionChip(
     val view = LocalView.current
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(if (isPrimary) palette.accent.copy(alpha = 0.2f) else palette.surface)
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (isPrimary) palette.accent.copy(alpha = 0.22f) else palette.surface)
             .clickable {
                 try {
                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                 } catch (_: Exception) {}
                 onClick()
             }
-            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .padding(horizontal = 12.dp, vertical = 5.dp)
             .testTag("suggestion_$text"),
         contentAlignment = Alignment.Center
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             Text(
                 text = text,
                 fontSize = if (isPrimary) 15.sp else 13.sp,
                 fontWeight = if (isPrimary) FontWeight.Bold else FontWeight.Medium,
                 color = if (isPrimary) palette.accent else palette.suggestionText,
+                style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -416,7 +444,8 @@ private fun SuggestionChip(
                 Text(
                     text = label,
                     fontSize = 9.sp,
-                    color = palette.keySecondaryText
+                    color = palette.keySecondaryText,
+                    style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false))
                 )
             }
         }
