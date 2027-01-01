@@ -61,4 +61,12 @@ class HomeSandboxTest {
         composeTestRule.onNodeWithTag("home_sandbox_textfield")
             .assertTextContains("నమస్తే", substring = true)
     }
+
+    @Test
+    fun teluguSmartImeService_createsInputViewWithoutCrashing() {
+        val controller = org.robolectric.Robolectric.buildService(com.example.ime.TeluguSmartImeService::class.java)
+        val service = controller.create().get()
+        val view = service.onCreateInputView()
+        org.junit.Assert.assertNotNull(view)
+    }
 }

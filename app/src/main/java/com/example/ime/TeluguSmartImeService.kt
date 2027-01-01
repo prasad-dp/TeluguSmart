@@ -25,6 +25,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.example.TeluguSmartApplication
 import com.example.ui.keyboard.KeyboardRootView
+import com.example.ui.theme.TeluguSmartTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -105,8 +106,19 @@ class TeluguSmartImeService : InputMethodService(), LifecycleOwner, SavedStateRe
         }
     }
 
+    private fun attachViewTreeOwnersToDecorView() {
+        try {
+            window?.window?.decorView?.let { decor ->
+                decor.setViewTreeLifecycleOwner(this)
+                decor.setViewTreeSavedStateRegistryOwner(this)
+                decor.setViewTreeViewModelStoreOwner(this)
+            }
+        } catch (_: Throwable) {}
+    }
+
     override fun onWindowShown() {
         super.onWindowShown()
+        attachViewTreeOwnersToDecorView()
         inputConnectionState.value = currentInputConnection
         editorInfoState.value = currentInputEditorInfo
         if (!lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
@@ -151,6 +163,7 @@ class TeluguSmartImeService : InputMethodService(), LifecycleOwner, SavedStateRe
             lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
 
+        attachViewTreeOwnersToDecorView()
         inputConnectionState.value = currentInputConnection
         editorInfoState.value = currentInputEditorInfo
 
@@ -167,7 +180,8 @@ class TeluguSmartImeService : InputMethodService(), LifecycleOwner, SavedStateRe
                 val activeConnection by inputConnectionState
                 val activeEditorInfo by editorInfoState
 
-                KeyboardRootView(
+                TeluguSmartTheme {
+                    KeyboardRootView(
                     preferences = prefs,
                     inputConnection = activeConnection,
                     editorInfo = activeEditorInfo,
@@ -213,6 +227,7 @@ class TeluguSmartImeService : InputMethodService(), LifecycleOwner, SavedStateRe
                         } catch (_: Throwable) {}
                     }
                 )
+                }
             }
         }
         return composeView

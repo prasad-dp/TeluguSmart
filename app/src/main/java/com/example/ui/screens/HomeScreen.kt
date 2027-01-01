@@ -156,8 +156,19 @@ fun HomeScreen(
 
     val isImeReady = isImeEnabled && isImeSelected
     var useVirtualSandbox by remember(isImeReady) { mutableStateOf(!isImeReady) }
+    var triggerSystemImeFocus by remember { mutableStateOf(false) }
     val sandboxFocusRequester = remember { FocusRequester() }
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(triggerSystemImeFocus, useVirtualSandbox) {
+        if (triggerSystemImeFocus && !useVirtualSandbox) {
+            triggerSystemImeFocus = false
+            try {
+                sandboxFocusRequester.requestFocus()
+                softwareKeyboardController?.show()
+            } catch (_: Throwable) {}
+        }
+    }
 
     val sandboxLayoutMode = when (selectedLayoutId) {
         "english" -> KeyboardLayoutMode.ENGLISH
@@ -730,8 +741,7 @@ fun HomeScreen(
                                                     isKeyboardVisible = true
                                                 } else {
                                                     isKeyboardVisible = false
-                                                    sandboxFocusRequester.requestFocus()
-                                                    softwareKeyboardController?.show()
+                                                    triggerSystemImeFocus = true
                                                 }
                                             } else {
                                                 if (!isImeEnabled) {
@@ -786,8 +796,7 @@ fun HomeScreen(
                                                 isKeyboardVisible = !isKeyboardVisible
                                             } else {
                                                 isKeyboardVisible = false
-                                                sandboxFocusRequester.requestFocus()
-                                                softwareKeyboardController?.show()
+                                                triggerSystemImeFocus = true
                                             }
                                         }
                                 ) {
